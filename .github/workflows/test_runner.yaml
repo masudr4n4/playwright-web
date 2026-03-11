@@ -1,29 +1,43 @@
-name: Playwright Tests
+name: Test Runner
+
 on:
   push:
-    branches: [ main, master ]
+    branches: [master, main]
   pull_request:
-    branches: [ main, master ]
+    branches: [master, main]
+
 jobs:
   test:
-    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
-    - name: Set up Python
-      uses: actions/setup-python@v6
-      with:
-        python-version: '3.13'
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install -r requirements.txt
-    - name: Ensure browsers are installed
-      run: python -m playwright install --with-deps
-    - name: Run your tests
-      run: pytest --tracing=retain-on-failure
-    - uses: actions/upload-artifact@v4
-      if: ${{ !cancelled() }}
-      with:
-        name: playwright-traces
-        path: test-results/
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install --with-deps chromium
+
+      - name: Run tests
+        env:
+          # Public OrangeHRM demo (override with secrets if needed)
+          BASE_URL: ${{ secrets.BASE_URL }}
+          HRMADMIN_USERNAME: ${{ secrets.HRMADMIN_USERNAME }}
+          HRMADMIN_PASSWORD: ${{ secrets.HRMADMIN_PASSWORD }}
+        run: |
+          export BASE_URL="${BASE_URL:-https://opensource-demo.orangehrmlive.com}"
+          export HRMADMIN_USERNAME="${HRMADMIN_USERNAME:-Admin}"
+          export HRMADMIN_PASSWORD="${HRMADMIN_PASSWORD:-admin123}"
+          pytest tests/ -v --tb=short --tracing retain-on-failure
+      - name: Upload test results and traces (on failure)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: ignore

@@ -1,19 +1,30 @@
 # BlueSky Web Test Automation
 
-Playwright-based test automation for OrangeHRM (and similar web apps).
+[![Test Runner](https://github.com/YOUR_USERNAME/WebTestAutomationPlaywright/actions/workflows/test_runner.yaml/badge.svg)](https://github.com/YOUR_USERNAME/WebTestAutomationPlaywright/actions/workflows/test_runner.yaml)
+
+Playwright-based test automation for OrangeHRM (and similar web apps). Uses Page Object Model (POM), pytest, and CI with GitHub Actions.
 
 ## Prerequisites
 
-- Python 3.x
-- Docker (for running OrangeHRM locally)
+- [Conda](https://docs.conda.io/) (Miniconda or Anaconda)
+- Python 3.10+
+- Docker (optional; for running OrangeHRM locally). You can also use the [public demo](https://opensource-demo.orangehrmlive.com) (Admin / admin123).
 
 ## Setup
 
-1. **Create a virtual environment and install dependencies**
+1. **Create and use the conda environment `BlueSkyWebTestAutomation`**
 
    ```bash
-   python -m venv .venv
-   source .venv/bin/activate   # Windows: .venv\Scripts\activate
+   conda create -n BlueSkyWebTestAutomation python=3.11 -y
+   conda activate BlueSkyWebTestAutomation
+   pip install -r requirements.txt
+   playwright install
+   ```
+
+   Or if the env already exists:
+
+   ```bash
+   conda activate BlueSkyWebTestAutomation
    pip install -r requirements.txt
    playwright install
    ```
@@ -28,7 +39,7 @@ Playwright-based test automation for OrangeHRM (and similar web apps).
 
    Required for tests:
 
-   - `BASE_URL` – application URL (e.g. `http://localhost:8080`)
+   - `BASE_URL` – application URL (e.g. `https://opensource-demo.orangehrmlive.com` or `http://localhost:8080`)
    - `HRMADMIN_USERNAME` – login username
    - `HRMADMIN_PASSWORD` – login password
 
@@ -40,20 +51,70 @@ Playwright-based test automation for OrangeHRM (and similar web apps).
    docker-compose up -d
    ```
 
-   Or run only the web container (e.g. with an existing DB):
-
-   ```bash
-   docker run -d --name ohrm-web -p 8080:80 ohrm-web
-   ```
+   Or use the public demo without Docker.
 
 ## Running tests
 
+Use the conda environment **BlueSkyWebTestAutomation** when running tests.
+
+**Option A – activate env, then run:**
+
 ```bash
+conda activate BlueSkyWebTestAutomation
 pytest tests/ -v
 ```
 
+**Option B – run without activating (from project root):**
+
+```bash
+conda run -n BlueSkyWebTestAutomation pytest tests/ -v
+```
+
+**Option C – use the run script (Unix/macOS):**
+
+```bash
+./run_tests.sh
+```
+
+**Run by marker (e.g. smoke only):**
+
+```bash
+conda activate BlueSkyWebTestAutomation
+pytest tests/ -v -m smoke
+pytest tests/ -v -m auth
+pytest tests/ -v -m pim
+```
+
+**Run with trace on failure (for debugging):**
+
+```bash
+conda activate BlueSkyWebTestAutomation
+pytest tests/ -v --tracing retain-on-failure
+```
+
+Traces are written to `test-results/`. View with:
+
+```bash
+playwright show-trace test-results/.../trace.zip
+```
+
+## Test coverage
+
+| Module        | Automated | Notes                    |
+|---------------|-----------|--------------------------|
+| Authentication| 6/6       | Login, validation, logout|
+| PIM           | 6/8       | List, add, search, edit, delete |
+| Leave         | 3/7       | List, apply form, apply with comment |
+| Navigation    | 3/3       | PIM, Leave, Dashboard    |
+
+Full test case checklist and RTM: [docs/orangehrm-test-cases.md](docs/orangehrm-test-cases.md).
+
 ## Project structure
 
-- `tests/` – Playwright tests and `conftest.py` (fixtures, BASE_URL from `.env`)
-- `pages/` – Page objects (optional)
+- `tests/` – Playwright tests and `conftest.py` (fixtures: `base_url`, `logged_in_page`, trace on failure via CLI)
+- `pages/` – Page objects (Login, Dashboard, PIM Employee List, PIM Add Employee, Leave List)
+- `docs/` – Test case checklist and requirements traceability matrix
 - `.env` – Local config (do not commit; use `.env.example` as reference)
+- `.github/workflows/test_runner.yaml` – CI: runs tests on push/PR; uploads test-results on failure
+
+Replace `YOUR_USERNAME` in the badge URL above with your GitHub username.
