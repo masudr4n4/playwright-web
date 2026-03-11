@@ -1,0 +1,18 @@
+# DB credentials are read from .env (do not commit .env to git)
+services:
+  db:
+    image: mariadb:10.4
+    container_name: ohrm-db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
+  web:
+    image: orangehrm/orangehrm
+    container_name: ohrm-web
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
