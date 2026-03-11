@@ -1,4 +1,4 @@
-"""Navigation tests: main menu opens correct pages. Use one page per module (module_page)."""
+"""Navigation tests: main menu opens correct pages."""
 import re
 
 import pytest
@@ -13,7 +13,7 @@ class TestNavigation:
 
     @pytest.mark.smoke
     def test_navigation_to_pim_employee_list(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """PIM -> Employee List opens and shows PIM content."""
         pim_list = PIMEmployeeListPage(logged_in_page, base_url)
@@ -24,7 +24,7 @@ class TestNavigation:
         )
 
     def test_navigation_to_leave_list(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Leave -> Leave List opens and shows leave content."""
         leave_page = LeaveListPage(logged_in_page, base_url)
@@ -35,7 +35,7 @@ class TestNavigation:
         )
 
     def test_dashboard_visible_after_login(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Dashboard is visible when logged in."""
         dashboard = DashboardPage(logged_in_page, base_url)

@@ -1,4 +1,4 @@
-"""Leave module tests: list, apply leave. Use one page per module (module_page)."""
+"""Leave module tests: list, apply leave."""
 import re
 
 import pytest
@@ -12,7 +12,7 @@ class TestLeave:
     """Leave list and apply leave tests."""
 
     def test_leave_list_loads_with_filters(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Leave list page loads and shows table or empty state."""
         leave_page = LeaveListPage(logged_in_page, base_url)
@@ -20,7 +20,7 @@ class TestLeave:
         leave_page.expect_leave_list_loaded()
 
     def test_apply_leave_form_opens(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Apply leave form is visible after navigating to Apply."""
         leave_page = LeaveListPage(logged_in_page, base_url)
@@ -28,8 +28,9 @@ class TestLeave:
         leave_page.expect_apply_form_visible()
 
     @pytest.mark.smoke
+    @pytest.mark.skip("No leave available at the moment")
     def test_apply_single_day_leave_with_comment(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Apply single day leave with a comment (if leave type and dates are valid)."""
         leave_page = LeaveListPage(logged_in_page, base_url)

@@ -1,4 +1,4 @@
-"""PIM module tests: employee list, add, search, edit, delete. Use one page per module (module_page)."""
+"""PIM module tests: employee list, add, search, edit, delete."""
 import re
 
 import pytest
@@ -12,7 +12,7 @@ class TestPIM:
     """PIM employee list, add, search, edit, delete."""
 
     def test_employee_list_loads_with_columns(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """PIM Employee list loads and shows table or empty state."""
         pim_list = PIMEmployeeListPage(logged_in_page, base_url)
@@ -21,7 +21,7 @@ class TestPIM:
 
     @pytest.mark.smoke
     def test_add_employee_with_required_fields_only(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Add employee with first name and last name only."""
         pim_list = PIMEmployeeListPage(logged_in_page, base_url)
@@ -41,7 +41,7 @@ class TestPIM:
         ).to_be_visible(timeout=10_000)
 
     def test_add_employee_with_full_details(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Add employee with first name, last name and optional employee ID."""
         pim_list = PIMEmployeeListPage(logged_in_page, base_url)
@@ -63,7 +63,7 @@ class TestPIM:
         ).to_be_visible(timeout=10_000)
 
     def test_search_employees_by_name(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Search by employee name returns results or no records."""
         pim_list = PIMEmployeeListPage(logged_in_page, base_url)
@@ -79,7 +79,7 @@ class TestPIM:
         expect(table.or_(no_records)).to_be_visible(timeout=10_000)
 
     def test_edit_employee_and_verify_changes(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Edit an employee's name and verify the change is saved."""
         pim_list = PIMEmployeeListPage(logged_in_page, base_url)
@@ -106,7 +106,7 @@ class TestPIM:
         ).to_be_visible(timeout=10_000)
 
     def test_delete_employee_removes_from_list(
-        self, module_page: Page, logged_in_page: Page, base_url: str
+        self, logged_in_page: Page, base_url: str
     ):
         """Delete an employee and confirm removal."""
         pim_list = PIMEmployeeListPage(logged_in_page, base_url)

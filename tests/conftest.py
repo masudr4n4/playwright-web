@@ -32,47 +32,18 @@ def base_url() -> str:
     return _get_base_url()
 
 
-@pytest.fixture(scope="module")
-def module_page(browser, base_url: str):
-    """One browser page per test module. Reused across tests in the same file; reset to base_url before each test."""
-    context = browser.new_context()
-    page = context.new_page()
-    yield page
-    context.close()
-
-
-@pytest.fixture(autouse=True)
-def reset_page_before_test(request, base_url: str):
-    """If the test uses module_page, go to base_url before the test so each test starts from a clean state."""
-    if "module_page" not in request.fixturenames:
-        yield
-        return
-    page = request.getfixturevalue("module_page")
-    page.goto(base_url, timeout=60_000)
-    yield
-
-
 @pytest.fixture(scope="function", autouse=True)
-def before_each_after_each(request, base_url: str):
-    """Navigate to base URL before each test. Only runs when test uses default 'page' (not module_page)."""
-    if "module_page" in request.fixturenames:
-        yield
-        return
-    page = request.getfixturevalue("page")
+def before_each_after_each(page: Page, base_url: str):
+    """Navigate to base URL before each test. Fresh page per test."""
     page.goto(base_url, timeout=60_000)
     yield
 
 
 @pytest.fixture(scope="function")
-def logged_in_page(request, base_url: str):
-    """Page already logged in as admin. Uses module_page when requested by test, else default page."""
+def logged_in_page(page: Page, base_url: str):
+    """Page already logged in as admin. Use for tests that need an authenticated session."""
     from pages import LoginPage
 
-    page = (
-        request.getfixturevalue("module_page")
-        if "module_page" in request.fixturenames
-        else request.getfixturevalue("page")
-    )
     username = os.getenv("HRMADMIN_USERNAME")
     password = os.getenv("HRMADMIN_PASSWORD")
     if not username or not password:

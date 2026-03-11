@@ -92,6 +92,21 @@ conda activate BlueSkyWebTestAutomation
 pytest tests/ -v --tracing retain-on-failure
 ```
 
+**Run with HTML report (pytest-html):**
+
+```bash
+conda activate BlueSkyWebTestAutomation
+pytest tests/ -v --html=report.html --self-contained-html
+```
+
+Then open `report.html` in a browser. Or use the script:
+
+```bash
+./run_tests_with_report.sh
+```
+
+The report shows pass/fail summary, duration, and failure details. Use `--self-contained-html` so the report is a single file (no separate `assets/` folder).
+
 Traces are written to `test-results/`. View with:
 
 ```bash
@@ -115,6 +130,7 @@ Full test case checklist and RTM: [docs/orangehrm-test-cases.md](docs/orangehrm-
 - `pages/` – Page objects (Login, Dashboard, PIM Employee List, PIM Add Employee, Leave List)
 - `docs/` – Test case checklist and requirements traceability matrix
 - `.env` – Local config (do not commit; use `.env.example` as reference)
-- `.github/workflows/test_runner.yaml` – CI: runs tests on push/PR; uploads test-results on failure
+- `.github/workflows/test_runner.yaml` – CI: runs tests on push/PR; generates and uploads pytest-html report; uploads test-results on failure
+- `run_tests_with_report.sh` / `run_tests_with_report.bat` – run tests and generate `report.html`
 
 Replace `YOUR_USERNAME` in the badge URL above with your GitHub username.

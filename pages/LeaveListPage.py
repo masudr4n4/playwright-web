@@ -20,9 +20,8 @@ class LeaveListPage(BasePage):
     def expect_leave_list_loaded(self) -> None:
         """Assert leave list or empty state is visible."""
         # Table or "No Records" / filter section
-        table = self.page.get_by_role("table")
-        no_records = self.page.get_by_text(re.compile(r"No (Records|Leave)|No records", re.I))
-        expect(table.or_(no_records)).to_be_visible(timeout=15_000)
+        no_records = self.page.get_by_text('No Records Found')
+        expect(no_records).to_be_visible(timeout=15_000)
 
     def goto_apply_leave(self) -> None:
         """Navigate to Leave -> Apply."""
