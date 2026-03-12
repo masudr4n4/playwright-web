@@ -30,3 +30,7 @@ class DashboardPage(BasePage):
     def open_admin_menu(self) -> None:
         """Click Admin in the main menu."""
         self.page.get_by_role("link", name=re.compile(r"Admin", re.I)).first.click()
+
+    def open_my_info_menu(self) -> None:
+        """Click My Info in the main menu (navigates to personal details)."""
+        self.page.get_by_role("link", name=re.compile(r"My Info", re.I)).first.click()
